@@ -1,6 +1,5 @@
 name: hex build
 
-# Builds the APK of the hex branch. It is signed with a throwaway key here; the real signature is added at home.
 on:
   push:
     branches: [hex]
