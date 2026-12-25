@@ -367,6 +367,8 @@ private fun ScreenNodes(
     }
 }
 
+private const val HOME_FPS = 30.0
+
 /** On a 120 Hz screen, twice [MAX_FPS] costs twice the battery for motion that looks the same. */
 @Composable
 private fun FrameClock(
@@ -398,7 +400,10 @@ private fun FrameClock(
                 last = now
                 inst.startClock(start)
             }
-            val tick = (1e9 / rate).toLong()
+            val shown = if (inst.program.kind == OwlKind.App) rate else rate.coerceAtMost(HOME_FPS)
+            val tick = (1e9 / shown).toLong()
+            val rest = pacer.rest(System.nanoTime())
+            if (rest > 0) delay(rest)
             withFrameNanos { now ->
                 if (!pacer.ticks(now, tick)) return@withFrameNanos
                 if (inst.slow && frame++ % 2 != 0L) return@withFrameNanos

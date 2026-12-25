@@ -283,13 +283,13 @@ class Style(
         val SWIPE_DOWN =
             Setting.Text(
                 "gestures.swipe-down",
-                "none",
-                "What swiping down on home opens: \"none\" nothing, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\"); one that's gone or doesn't compile opens nothing.",
+                "notifications",
+                "What swiping down on home opens: \"notifications\" Android's own notification shade, \"none\" nothing, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\"); one that's gone or doesn't compile opens nothing.",
             )
         val DOUBLE_TAP =
             Setting.Text(
                 "gestures.double-tap",
-                "none",
+                "lock",
                 "What a double tap on home does where no tile or face takes the taps: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; one that's gone or doesn't compile does nothing.",
             )
     }

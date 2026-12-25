@@ -126,9 +126,13 @@ class StyleTest {
         assertEquals(1, StyleFile.decode(mapOf("terminal.splash" to "torus")).problems.size)
     }
 
-    @Test fun doubleTapDoesNothingUntilPicked() {
-        assertEquals("none", Style()[Style.DOUBLE_TAP])
-        for (choice in listOf("lock", "voice.owl")) {
+    @Test fun swipeDownOpensNotificationsByDefault() {
+        assertEquals("notifications", Style()[Style.SWIPE_DOWN])
+    }
+
+    @Test fun doubleTapLocksByDefault() {
+        assertEquals("lock", Style()[Style.DOUBLE_TAP])
+        for (choice in listOf("none", "voice.owl")) {
             val decoded = StyleFile.decode(mapOf("gestures.double-tap" to choice))
             assertEquals(emptyList<String>(), decoded.problems)
             assertEquals(choice, decoded.style[Style.DOUBLE_TAP])

@@ -2,7 +2,9 @@ package dev.omalauncher.ui.home
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import android.annotation.SuppressLint
 import android.content.Context
+import android.util.Log
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -74,6 +76,13 @@ class Gestures(
 
     val canLock: Boolean get() = ScreenAgent.declared(context)
 
+    /** Android's own notification shade; the status bar service has no public API for it. */
+    @SuppressLint("WrongConstant", "PrivateApi")
+    fun openNotifications() {
+        runCatching { Class.forName("android.app.StatusBarManager").getMethod("expandNotificationsPanel").invoke(context.getSystemService("statusbar")) }
+            .onFailure { Log.w("gestures", "can't open the notification shade", it) }
+    }
+
     fun forget(panel: String) {
         if (swipeUp == panel) swipeUp = Style.SWIPE_UP.default
         if (swipeDown == panel) swipeDown = Style.SWIPE_DOWN.default
@@ -92,6 +101,7 @@ class Gestures(
     companion object {
         const val NONE = "none"
         const val LOCK = "lock"
+        const val NOTIFICATIONS = "notifications"
         private const val OLD_SWIPE_UP = "gesture_swipe_up"
         private const val MOVED = "gestures_in_style"
     }
@@ -102,6 +112,7 @@ internal fun Runtime.panelOf(choice: String) = choice.takeIf { it != Gestures.NO
 internal fun Runtime.gestureLabel(choice: String) =
     when {
         choice == Gestures.NONE -> gestures.context.getString(R.string.gestures_nothing)
+        choice == Gestures.NOTIFICATIONS -> gestures.context.getString(R.string.gestures_notifications)
         choice == Gestures.LOCK && gestures.canLock -> gestures.context.getString(R.string.gestures_lock)
         else -> widgets.panels().firstOrNull { it.file.name == choice }?.let(::panelName) ?: if (widgets.loaded) gestures.context.getString(R.string.gestures_missing, choice) else choice.removeSuffix(".owl")
     }
@@ -190,6 +201,10 @@ internal fun Modifier.homeSwipe(
                         when {
                             state.drawer.value > 0f -> HomeDrag.Drawer
                             dy < 0f && gestures.swipeUp != Gestures.NONE -> HomeDrag.Drawer
+                            dy > 0f && gestures.swipeDown == Gestures.NOTIFICATIONS -> {
+                                gestures.openNotifications()
+                                HomeDrag.Ignored
+                            }
                             dy > 0f -> runtime.panelOf(gestures.swipeDown)?.let { name -> state.pulled = name; HomeDrag.Pull } ?: HomeDrag.Ignored
                             else -> HomeDrag.Ignored
                         }
@@ -271,7 +286,7 @@ fun GesturesScreen(
         GestureRow(stringResource(R.string.gestures_swipe_up), panels + listOf(nothing), gestures.swipeUp) { gestures.swipeUp = it }
         EditPanel(runtime, gestures.swipeUp, onAgent, onShare)
         Spacer(Modifier.height(8.dp))
-        GestureRow(stringResource(R.string.gestures_swipe_down), listOf(nothing) + panels, gestures.swipeDown) { gestures.swipeDown = it }
+        GestureRow(stringResource(R.string.gestures_swipe_down), listOf(nothing, Gestures.NOTIFICATIONS to stringResource(R.string.gestures_notifications)) + panels, gestures.swipeDown) { gestures.swipeDown = it }
         EditPanel(runtime, gestures.swipeDown, onAgent, onShare)
         Spacer(Modifier.height(8.dp))
         val lock = if (gestures.canLock) listOf(Gestures.LOCK to stringResource(R.string.gestures_lock)) else emptyList()

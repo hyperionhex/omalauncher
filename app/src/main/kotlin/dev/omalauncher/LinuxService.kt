@@ -3,6 +3,7 @@ package dev.omalauncher
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -32,6 +33,10 @@ class LinuxService : Service() {
         flags: Int,
         startId: Int,
     ): Int {
+        if (intent?.action == STOP) {
+            (application as App).runtime.stopLinux()
+            return START_NOT_STICKY
+        }
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.linux_notification_channel), NotificationManager.IMPORTANCE_LOW))
         val state = (application as App).runtime.bootstrap.state
@@ -75,10 +80,19 @@ class LinuxService : Service() {
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .addAction(
+                Notification.Action
+                    .Builder(
+                        null,
+                        getString(R.string.linux_kill_all),
+                        PendingIntent.getService(this, 1, Intent(this, LinuxService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE),
+                    ).build(),
+            )
             .build()
 
     companion object {
         private const val CHANNEL = "session"
+        private const val STOP = "dev.omalauncher.STOP_LINUX"
 
         // Main thread only, like onStartCommand.
         private var wanted = false

@@ -175,6 +175,8 @@
     <string name="linux_stop_confirm">stop</string>
 
     <!-- The ongoing notification while Linux runs. -->
+    <string name="linux_kill_all" translatable="false">Stop all Linux</string>
+    <string name="linux_tile" translatable="false">Linux</string>
     <string name="linux_notification_channel">Linux session</string>
     <!-- Name of the notification channel for what agents and scripts in Linux post with `omalauncher notify`, shown in Android's notification settings. -->
     <string name="linux_notify_channel">Agents and scripts</string>

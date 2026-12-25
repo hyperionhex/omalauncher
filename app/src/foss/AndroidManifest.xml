@@ -18,6 +18,9 @@
         android:name="android.hardware.telephony"
         android:required="false" />
 
+    <!-- Swiping down on home opens the notification shade (Gestures.kt). -->
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+
     <application>
         <!-- Play allows an accessibility service only with a declaration, so only this build has the screen agent and double-tap lock. -->
         <service
