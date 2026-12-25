@@ -169,6 +169,7 @@ import dev.omalauncher.widgets.lang.Lst
 import dev.omalauncher.widgets.lang.Null
 import dev.omalauncher.widgets.lang.Num
 import dev.omalauncher.widgets.lang.Obj
+import dev.omalauncher.system.BatterySaver
 import dev.omalauncher.ui.home.TerminalTiles
 import dev.omalauncher.widgets.lang.Str
 import dev.omalauncher.widgets.lang.Value
@@ -390,9 +391,9 @@ private fun FrameClock(
                 inst.awaitTimeRead()
                 unread = 0
             }
-            if (rate == 0.0) {
+            if (rate == 0.0 || BatterySaver.on && inst.program.kind != OwlKind.App) {
                 inst.holdClock()
-                snapshotFlow { inst.standsStill }.first { !it }
+                snapshotFlow { inst.standsStill || BatterySaver.on && inst.program.kind != OwlKind.App }.first { !it }
                 rate = inst.frameRate()
                 val now = withFrameNanos { it }
                 start += now - last

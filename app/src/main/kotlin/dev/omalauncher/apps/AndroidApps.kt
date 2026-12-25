@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.graphics.IconShapes
 import dev.omalauncher.graphics.iconMask
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -219,6 +220,14 @@ class AndroidAppCatalog(
         set(value) {
             if (field == value) return
             field = value
+            if (started) reload()
+        }
+
+    var iconShape: Pair<String, Boolean> = IconShapes.SYSTEM to false
+        set(value) {
+            if (field == value) return
+            field = value
+            drawnWith.clear()
             if (started) reload()
         }
 
@@ -617,10 +626,13 @@ class AndroidAppCatalog(
         profile: Long?,
         clone: Boolean,
     ): Pair<ImageBitmap, ImageBitmap> {
-        val bmp = createBitmap(iconPx, iconPx)
-        d.setBounds(0, 0, iconPx, iconPx)
-        d.draw(Canvas(bmp))
-        var mask = iconMask(d, iconPx)
+        val (shape, edge) = iconShape
+        val bmp =
+            IconShapes.icon(d, iconPx, shape, edge) ?: createBitmap(iconPx, iconPx).also {
+                d.setBounds(0, 0, iconPx, iconPx)
+                d.draw(Canvas(it))
+            }
+        var mask = iconMask(d, iconPx).let { IconShapes.mask(it, iconPx, shape, edge) ?: it }
         if (profile != null) mask = addBadge(bmp, mask, if (clone) cloneMark else briefcase)
         return bmp.asImageBitmap() to mask.asImageBitmap()
     }

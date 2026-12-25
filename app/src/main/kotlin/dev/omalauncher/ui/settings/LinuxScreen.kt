@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.settings
 
+import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.LocalPanelScrollEnd
 import android.Manifest
 import android.os.Build
@@ -128,6 +129,7 @@ private fun Installed(runtime: Runtime) {
     }
     Spacer(Modifier.height(8.dp))
     RunningRow(runtime.linuxStopped, runtime.linuxRunning, runtime::startLinux, runtime::stopLinux)
+    Flag(R.string.linux_auto_stop, R.string.style_on, R.string.style_off, runtime.style, Style.LINUX_AUTO_STOP)
     if (runtime.gpu.supported && !runtime.linuxStopped) {
         Spacer(Modifier.height(8.dp))
         GpuRow(runtime)

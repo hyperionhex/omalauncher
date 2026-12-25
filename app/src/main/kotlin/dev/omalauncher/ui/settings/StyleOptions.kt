@@ -94,6 +94,17 @@ internal fun IconPackOption(style: StyleStore) {
 }
 
 @Composable
+internal fun IconShapeOption(style: StyleStore) {
+    val selected = style.style[Style.ICON_SHAPE]
+    DropdownOption(
+        stringResource(R.string.style_icon_shape),
+        value = { BasicText(selected, Modifier.weight(1f, fill = false), style = Mono.copy(color = Palette.foreground), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+    ) { close ->
+        ChoicePopup(Style.ICON_SHAPE.options, selected, BelowAnchorStart, onDismiss = close, onPick = { shape -> style.update { it.with(Style.ICON_SHAPE, shape) } }, label = { it })
+    }
+}
+
+@Composable
 internal fun FontOption(
     families: List<String>,
     selected: String,

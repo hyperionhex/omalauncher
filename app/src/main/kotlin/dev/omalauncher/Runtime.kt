@@ -1,5 +1,7 @@
 package dev.omalauncher
 
+import dev.omalauncher.system.BatterySaver
+import dev.omalauncher.linux.guestBusy
 import dev.omalauncher.linux.launcherBinds
 import dev.omalauncher.ui.WaylandKeys
 import android.app.ActivityManager
@@ -294,6 +296,10 @@ class Runtime(
         scope.launch {
             snapshotFlow { style.style[Style.ICON_PACK] }.drop(1).collect { androidApps.iconPack = it }
         }
+        androidApps.iconShape = style.style[Style.ICON_SHAPE] to style.style[Style.ICON_EDGE]
+        scope.launch {
+            snapshotFlow { style.style[Style.ICON_SHAPE] to style.style[Style.ICON_EDGE] }.drop(1).collect { androidApps.iconShape = it }
+        }
         androidApps.start()
         keyboard.onShortcut = { code ->
             when (code) {
@@ -336,6 +342,8 @@ class Runtime(
     fun start() {
         if (started) return
         started = true
+        BatterySaver.start(context)
+        idleStop.start()
         if (ScreenAgent.declared(context) && !ScreenAgent.enabled(context)) screenApps.forget()
         scope.launch {
             withContext(Dispatchers.IO) {
@@ -417,6 +425,13 @@ class Runtime(
                 withContext(Dispatchers.IO) { proot.stop() }
                 setService(false)
             }
+    }
+
+    private val idleStop by lazy { IdleStop(context, wanted = { linux && style.style[Style.LINUX_AUTO_STOP] }) }
+
+    fun stopIfIdle() {
+        if (!linux) return
+        scope.launch { if (withContext(Dispatchers.IO) { guestBusy() }) idleStop.again() else stopLinux() }
     }
 
     fun startLinux() {

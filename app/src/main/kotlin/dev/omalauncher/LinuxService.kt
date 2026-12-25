@@ -37,6 +37,10 @@ class LinuxService : Service() {
             (application as App).runtime.stopLinux()
             return START_NOT_STICKY
         }
+        if (intent?.action == IDLE) {
+            (application as App).runtime.stopIfIdle()
+            return START_NOT_STICKY
+        }
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.linux_notification_channel), NotificationManager.IMPORTANCE_LOW))
         val state = (application as App).runtime.bootstrap.state
@@ -92,6 +96,7 @@ class LinuxService : Service() {
 
     companion object {
         private const val CHANNEL = "session"
+        internal const val IDLE = "dev.omalauncher.IDLE_STOP"
         private const val STOP = "dev.omalauncher.STOP_LINUX"
 
         // Main thread only, like onStartCommand.
