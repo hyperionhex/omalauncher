@@ -76,7 +76,6 @@ class Gestures(
 
     val canLock: Boolean get() = ScreenAgent.declared(context)
 
-    /** Android's own notification shade; the status bar service has no public API for it. */
     @SuppressLint("WrongConstant", "PrivateApi")
     fun openNotifications() {
         runCatching { Class.forName("android.app.StatusBarManager").getMethod("expandNotificationsPanel").invoke(context.getSystemService("statusbar")) }

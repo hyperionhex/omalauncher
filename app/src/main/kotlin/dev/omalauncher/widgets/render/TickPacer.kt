@@ -7,7 +7,6 @@ internal class TickPacer(
         due = now
     }
 
-    /** Milliseconds that can be slept before the next tick is due, leaving a little time to catch its frame. */
     fun rest(now: Long): Long = (due - now) / 1_000_000 - 10
 
     fun ticks(

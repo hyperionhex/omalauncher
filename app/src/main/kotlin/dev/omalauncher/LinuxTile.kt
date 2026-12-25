@@ -3,7 +3,6 @@ package dev.omalauncher
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
-/** Quick settings: one tap ends every Linux terminal, app and agent, another starts Linux again. */
 class LinuxTile : TileService() {
     private val runtime get() = (application as App).runtime
 
