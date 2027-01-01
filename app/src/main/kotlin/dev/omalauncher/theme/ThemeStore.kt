@@ -385,7 +385,10 @@ class ThemeStore(
             return
         }
         rescan()
-        themes.firstOrNull { it.name == name }?.let { apply(it) }
+        themes.firstOrNull { it.name == name }?.let { theme ->
+            val kept = style.style[Style.BACKGROUND]?.takeIf { picked == name }?.let(theme::backgroundNamed)
+            if (kept != null) show(theme, kept) else apply(theme)
+        }
         installing = ThemeInstall.Idle
     }
 
@@ -424,7 +427,7 @@ class ThemeStore(
         current = theme
         Palette.apply(theme.colors)
         showBackground(bg)
-        if (!isLinux()) return
+        if (!isLinux() || current !== theme) return
         withContext(Dispatchers.IO) {
             runCatching {
                 guest.render(theme)
@@ -452,7 +455,9 @@ class ThemeStore(
 
     private suspend fun showBackground(file: File?) {
         background = file
-        wallpaper = if (liveWallpaperActive) null else decodeWallpaper(file)
+        val decoded = if (liveWallpaperActive) null else decodeWallpaper(file)
+        if (background != file) return
+        wallpaper = decoded
         if (file != null && isLinux()) withContext(Dispatchers.IO) { guest.linkBackground(file) }
         shareWallpaper()
         changeListeners.forEach { it() }
