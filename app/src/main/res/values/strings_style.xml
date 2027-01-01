@@ -118,6 +118,7 @@
 
     <!-- Backgrounds. -->
     <string name="style_add_image">+ image</string>
+    <string name="style_wallpaper_everywhere" translatable="false">same picture in recents</string>
     <string name="style_wallpaper_use">use as android wallpaper + system colors</string>
     <string name="style_remove_background_title">remove background?</string>
 
@@ -167,6 +168,7 @@
     <string name="gestures_swipe_up">swipe up</string>
     <string name="gestures_swipe_down">swipe down</string>
     <string name="gestures_double_tap">double tap</string>
+    <string name="gestures_drawer_keyboard" translatable="false">keyboard opens with the app drawer</string>
     <string name="gestures_notifications" translatable="false">notifications</string>
     <string name="gestures_lock">lock screen</string>
     <!-- What a swipe opens when it opens no panel. -->

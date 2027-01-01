@@ -234,6 +234,9 @@ class Style(
         val ICON_SHAPE = Setting.Choice("icons.shape", IconShapes.CAT_EARS, IconShapes.names, "The outline Android apps' icons are cut to; \"system\" keeps the phone's own.")
         val ICON_EDGE = Setting.Flag("icons.edge", true, "A thin line around shaped icons.")
 
+        val DRAWER_KEYBOARD = Setting.Flag("gestures.drawer-keyboard", false, "Opens the keyboard as the app drawer opens; false waits for a tap on the search bar.")
+        val SHARE_WALLPAPER = Setting.Flag("wallpaper-everywhere", true, "Gives home's image to Android as its wallpaper too, so recent apps show the same picture. The lock screen keeps its own.")
+
         val LINUX_AUTO_STOP = Setting.Flag("linux.auto-stop", true, "Stops Linux once the screen has been off for 30 minutes and only shells and monitors are running.")
 
         val CORNER_SCALE = Setting.Number("corners.scale", 0.0, 0.0..2.0, "Multiplies every frame's corner radius: 0 square (Omarchy), 0.5 soft, 1 round like stock Android.")
@@ -334,7 +337,7 @@ object StyleFile {
         with(Style) {
             listOf(THEME, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, ICON_STYLE, ICON_SHAPE, ICON_EDGE, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, LINUX_AUTO_STOP)
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, DRAWER_KEYBOARD, SHARE_WALLPAPER, LINUX_AUTO_STOP)
         }
 
     private val byKey = ALL.associateBy { it.key }

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Rect
 import android.net.Uri
 import android.util.Log
 import androidx.annotation.StringRes
@@ -224,6 +225,27 @@ class ThemeStore(
         if (bg != null && isLinux()) withContext(Dispatchers.IO) { runCatching { guest.linkBackground(bg) } }
         refreshLiveWallpaper()
         if (stale && !liveWallpaperActive) wallpaper = decodeWallpaper(bg)
+        shareWallpaper()
+    }
+
+    suspend fun shareWallpaper() {
+        val file = background ?: return
+        if (liveWallpaperActive || !style.style[Style.SHARE_WALLPAPER]) return
+        val stamp = "${file.path} ${file.length()} ${file.lastModified()}"
+        if (prefs.getString(SHARED, null) == stamp) return
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val manager = WallpaperManager.getInstance(context)
+                if (manager.wallpaperInfo != null) return@runCatching
+                val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(file.path, size)
+                val screen = context.resources.displayMetrics
+                val crop = centredCrop(size.outWidth, size.outHeight, minOf(screen.widthPixels, screen.heightPixels), maxOf(screen.widthPixels, screen.heightPixels))
+                val hint = crop?.let { Rect(it[0], it[1], it[2], it[3]) }
+                file.inputStream().use { manager.setStream(it, hint, false, WallpaperManager.FLAG_SYSTEM) }
+                prefs.edit { putString(SHARED, stamp) }
+            }.onFailure { Log.w(TAG, "Android's wallpaper not set", it) }
+        }
     }
 
     suspend fun reload() {
@@ -432,6 +454,7 @@ class ThemeStore(
         background = file
         wallpaper = if (liveWallpaperActive) null else decodeWallpaper(file)
         if (file != null && isLinux()) withContext(Dispatchers.IO) { guest.linkBackground(file) }
+        shareWallpaper()
         changeListeners.forEach { it() }
     }
 
@@ -510,6 +533,7 @@ class ThemeStore(
 
         private val DOWNLOAD_AGAIN_MS = listOf(5_000L, 15_000L, 60_000L, 300_000L, 900_000L, 3_600_000L)
         private const val RENDERED_BY = "rendered_by"
+        private const val SHARED = "shared_wallpaper"
         private const val LAST_ANIMATED = "last_animated"
         private const val DEFAULT_THEME = "tokyo-night"
 

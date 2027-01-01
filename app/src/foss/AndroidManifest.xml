@@ -19,6 +19,7 @@
         android:required="false" />
 
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
     <application>
         <!-- Play allows an accessibility service only with a declaration, so only this build has the screen agent and double-tap lock. -->

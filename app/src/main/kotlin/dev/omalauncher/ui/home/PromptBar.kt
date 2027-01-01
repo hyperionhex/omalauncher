@@ -96,6 +96,7 @@ import dev.omalauncher.ui.HomeGap
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.theme.Palette
+import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.Symbol
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.keyActivated
@@ -218,7 +219,7 @@ internal fun PromptBar(
     val drawerTypes = runtime.widgets.drawerPanel()?.let { runtime.widgets.panelInstance(it) }?.second?.program?.keyboard != false
     LaunchedEffect(panelShown) {
         // Focusing the field can raise the soft keyboard.
-        if (panelShown && !speech.listening) {
+        if (panelShown && !speech.listening && (focused || runtime.style.style[Style.DRAWER_KEYBOARD])) {
             focus.requestFocus()
             if (drawerTypes) keyboard?.show() else keyboard?.hide()
         } else if (!panelShown && focused) {

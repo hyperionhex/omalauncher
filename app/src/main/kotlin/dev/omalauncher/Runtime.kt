@@ -288,6 +288,9 @@ class Runtime(
         scope.launch {
             snapshotFlow { style.style[Style.FONT] }.drop(1).collect { launcherFont.apply() }
         }
+        scope.launch {
+            snapshotFlow { style.style[Style.SHARE_WALLPAPER] }.drop(1).collect { themes.shareWallpaper() }
+        }
         scope.launch { reportWallpaperProblems() }
         androidApps.iconsFirst = {
             usage.recent.take(20).filter { it.startsWith("a:") }.mapTo(HashSet()) { it.substringAfter(':') } + widgets.shortcuts.items.mapNotNull(looks::androidKeyOf)

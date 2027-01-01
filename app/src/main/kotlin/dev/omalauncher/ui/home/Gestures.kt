@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.edit
+import dev.omalauncher.ui.settings.Flag
 import dev.omalauncher.ScreenAgent
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.ui.ScreenAccessRow
@@ -284,6 +285,7 @@ fun GesturesScreen(
     OverlayPanel(stringResource(R.string.gestures_title), onDismiss, contentWidth = ReadingWidth) {
         GestureRow(stringResource(R.string.gestures_swipe_up), panels + listOf(nothing), gestures.swipeUp) { gestures.swipeUp = it }
         EditPanel(runtime, gestures.swipeUp, onAgent, onShare)
+        Flag(R.string.gestures_drawer_keyboard, R.string.style_on, R.string.style_off, runtime.style, Style.DRAWER_KEYBOARD)
         Spacer(Modifier.height(8.dp))
         GestureRow(stringResource(R.string.gestures_swipe_down), listOf(nothing, Gestures.NOTIFICATIONS to stringResource(R.string.gestures_notifications)) + panels, gestures.swipeDown) { gestures.swipeDown = it }
         EditPanel(runtime, gestures.swipeDown, onAgent, onShare)

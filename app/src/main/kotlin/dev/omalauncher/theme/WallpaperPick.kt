@@ -59,6 +59,21 @@ data class WallpaperSource(
     val animated: String?,
 )
 
+internal fun centredCrop(
+    width: Int,
+    height: Int,
+    screenWidth: Int,
+    screenHeight: Int,
+): List<Int>? {
+    if (minOf(width, height, screenWidth, screenHeight) <= 0) return null
+    val wide = width.toLong() * screenHeight > height.toLong() * screenWidth
+    val w = if (wide) (height.toLong() * screenWidth / screenHeight).toInt().coerceAtLeast(1) else width
+    val h = if (wide) height else (width.toLong() * screenHeight / screenWidth).toInt().coerceAtLeast(1)
+    val left = (width - w) / 2
+    val top = (height - h) / 2
+    return listOf(left, top, left + w, top + h)
+}
+
 private const val BACKGROUND_IMAGE = "background"
 
 val Style.lockFollowsHome get() = this[Style.LOCK_WALLPAPER] == null

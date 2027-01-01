@@ -130,6 +130,16 @@ class StyleTest {
         assertEquals("notifications", Style()[Style.SWIPE_DOWN])
     }
 
+    @Test fun drawerLeavesTheKeyboardDownByDefault() {
+        assertEquals(false, Style()[Style.DRAWER_KEYBOARD])
+    }
+
+    @Test fun sharedWallpaperIsCutToTheMiddleOfTheScreensShape() {
+        assertEquals(listOf(1470, 0, 2370, 2000), centredCrop(3840, 2000, 1080, 2400))
+        assertEquals(listOf(0, 300, 1080, 2700), centredCrop(1080, 3000, 1080, 2400))
+        assertEquals(null, centredCrop(0, 0, 1080, 2400))
+    }
+
     @Test fun doubleTapLocksByDefault() {
         assertEquals("lock", Style()[Style.DOUBLE_TAP])
         for (choice in listOf("none", "voice.owl")) {

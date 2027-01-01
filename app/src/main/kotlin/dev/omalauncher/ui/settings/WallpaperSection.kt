@@ -134,6 +134,7 @@ internal fun WallpaperSection(
     if (!shown) {
         BracketAction(stringResource(if (place == WallpaperPlace.Home) R.string.style_wallpaper_use else R.string.style_wallpaper_lock_use), Palette.accent, onClick = ::askAndroid)
     }
+    if (!shown && place == WallpaperPlace.Home) Flag(R.string.style_wallpaper_everywhere, R.string.style_on, R.string.style_off, runtime.style, Style.SHARE_WALLPAPER)
     if (kind == WallpaperKind.Animated || animated.isEmpty()) {
         FlowRow {
             animated.firstOrNull { WallpaperPick.Animated(it.file.name) == pick }?.let { spec ->
