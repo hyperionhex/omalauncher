@@ -161,6 +161,7 @@ class ThemeStore(
     suspend fun refreshLiveWallpaper() {
         wallpaperShown = withContext(Dispatchers.IO) { WallpaperPlace.shown(context) }
         if (!liveWallpaperActive && wallpaper == null) wallpaper = decodeWallpaper(background)
+        shareWallpaper()
     }
 
     private suspend fun decodeWallpaper(file: File?) = file?.let { withContext(Dispatchers.IO) { decodeForScreen(it, context)?.asImageBitmap() } }
@@ -225,25 +226,28 @@ class ThemeStore(
         if (bg != null && isLinux()) withContext(Dispatchers.IO) { runCatching { guest.linkBackground(bg) } }
         refreshLiveWallpaper()
         if (stale && !liveWallpaperActive) wallpaper = decodeWallpaper(bg)
-        shareWallpaper()
     }
 
-    suspend fun shareWallpaper() {
+    private val sharing = Mutex()
+
+    suspend fun shareWallpaper() = sharing.withLock { shareBackground() }
+
+    private suspend fun shareBackground() {
         val file = background ?: return
         if (liveWallpaperActive || !style.style[Style.SHARE_WALLPAPER]) return
         val stamp = "${file.path} ${file.length()} ${file.lastModified()}"
-        if (prefs.getString(SHARED, null) == stamp) return
         withContext(Dispatchers.IO) {
             runCatching {
                 val manager = WallpaperManager.getInstance(context)
                 if (manager.wallpaperInfo != null) return@runCatching
+                if (prefs.getString(SHARED, null) == "$stamp ${manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM)}") return@runCatching
                 val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeFile(file.path, size)
                 val screen = context.resources.displayMetrics
                 val crop = centredCrop(size.outWidth, size.outHeight, minOf(screen.widthPixels, screen.heightPixels), maxOf(screen.widthPixels, screen.heightPixels))
                 val hint = crop?.let { Rect(it[0], it[1], it[2], it[3]) }
-                file.inputStream().use { manager.setStream(it, hint, false, WallpaperManager.FLAG_SYSTEM) }
-                prefs.edit { putString(SHARED, stamp) }
+                val id = file.inputStream().use { manager.setStream(it, hint, false, WallpaperManager.FLAG_SYSTEM) }
+                prefs.edit { putString(SHARED, "$stamp $id") }
             }.onFailure { Log.w(TAG, "Android's wallpaper not set", it) }
         }
     }
