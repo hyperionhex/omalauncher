@@ -237,7 +237,7 @@ class AndroidAppCatalog(
         set(value) {
             if (field == value) return
             field = value
-            drawnWith.clear()
+            drawnIcons.clear()
             if (started) reload()
         }
 
